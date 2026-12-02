@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Coffee, ScanLine, Smartphone } from "lucide-reac
 import { Link } from "react-router-dom"
 import SiteHeader from "@/components/layout/SiteHeader"
 import Footer from "@/components/sections/Footer"
-import campaignCup from "@/assets/kraken-campaign-cup.png"
+import KrakenVideoPlayer from "@/components/sections/KrakenVideoPlayer"
 import cafeCup from "@/assets/kraken-cafe-cup.png"
 import krakenLogo from "@/assets/kraken-logo.svg"
 
@@ -36,11 +36,10 @@ export default function KrakenCaseStudy() {
                   <h1 className="mt-6 font-display text-[clamp(2.7rem,5.5vw,5.8rem)] uppercase leading-[1.02] tracking-[-0.045em]">A global brand.<br />A daily ritual.</h1>
                   <p className="mt-7 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">Kraken, carried beyond the screen. A branded coffee cup brought the crypto platform into an everyday moment, with a simple path from cup to phone.</p>
                 </div>
-                <figure className="min-w-0 border-2 border-white/40 bg-[#211044]">
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <img src={campaignCup} width={1200} height={1600} fetchPriority="high" alt="Kraken-branded takeaway cup held on a city street, showing the logo, campaign offer and QR code" className="h-full w-full origin-[42%_75%] scale-[1.75] object-cover object-[42%_75%]" />
-                  </div>
-                </figure>
+                <div className="min-w-0">
+                  <h2 className="mb-5 text-center font-display text-2xl uppercase leading-[1.05] tracking-[-0.02em] sm:text-3xl">See the campaign in someone&apos;s hand.</h2>
+                  <KrakenVideoPlayer maxWidth="420px" className="border-2 border-white/40" />
+                </div>
               </div>
             </div>
           </header>
