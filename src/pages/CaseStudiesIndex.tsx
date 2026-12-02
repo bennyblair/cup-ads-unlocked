@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { ArrowRight, Building2, Home, ScanLine } from "lucide-react"
+import { ArrowRight, Building2, Home, Play, ScanLine } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import SiteHeader from "@/components/layout/SiteHeader"
@@ -77,7 +77,15 @@ const CaseStudiesIndex = () => {
                     study.tone
                   } ${index === 0 ? "lg:col-span-2" : ""}`}
                 >
-                  {study.image && <div className="mb-8 h-64 overflow-hidden border-2 border-white/40 sm:h-80"><img src={study.image} alt="Kraken campaign cup with logo and QR code on a city street" width={1200} height={1600} className="h-full w-full object-cover object-[42%_72%]" /></div>}
+                  {study.image && <div className="relative mb-8 h-64 overflow-hidden border-2 border-white/40 sm:h-80">
+                    <img src={study.image} alt="Kraken campaign cup with logo and QR code on a city street" width={1200} height={1600} className="h-full w-full object-cover object-[42%_72%]" />
+                    <Link to={study.to} aria-label="Watch the Kraken campaign film" className="group absolute inset-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-accent">
+                      <span className="absolute inset-0 bg-foreground/0 transition group-hover:bg-foreground/10" />
+                      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-foreground bg-accent text-foreground shadow-elegant transition group-hover:scale-105 sm:h-20 sm:w-20">
+                        <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </div>}
                   <div className="flex items-start justify-between gap-6">
                     <span className="text-xs font-bold uppercase tracking-[0.16em] opacity-70">
                       {study.category}
