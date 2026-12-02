@@ -14,12 +14,14 @@ const Footer = () => (
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-background/65">
             Branded takeaway cups for cafés. Local, trackable physical media for advertisers.
           </p>
-          <a className="mt-5 inline-block border-b border-accent text-sm font-bold" href="mailto:info@cupspace.com.au">
-            info@cupspace.com.au
-          </a>
-          <a className="mt-3 inline-block border-b border-accent text-sm font-bold" href={`tel:${PHONE_TEL}`}>
-            {PHONE_DISPLAY}
-          </a>
+          <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2">
+            <a className="inline-block border-b border-accent text-sm font-bold" href="mailto:info@cupspace.com.au">
+              info@cupspace.com.au
+            </a>
+            <a className="inline-block border-b border-accent text-sm font-bold" href={`tel:${PHONE_TEL}`}>
+              {PHONE_DISPLAY}
+            </a>
+          </div>
         </div>
 
         <nav aria-label="Explore" className="text-sm">
