@@ -1,9 +1,9 @@
 import { useRef, useState } from "react"
 import { Play } from "lucide-react"
 
-const POSTER_SRC = "/kraken-campaign-poster.jpg"
-const MP4_SRC = "/kraken-campaign.mp4"
-const WEBM_SRC = "/kraken-campaign.webm"
+const POSTER_SRC = "/kraken-campaign-poster.jpg?v=20261204"
+const MP4_SRC = "/kraken-campaign.mp4?v=20261204"
+const WEBM_SRC = "/kraken-campaign.webm?v=20261204"
 
 type KrakenVideoPlayerProps = {
   /** Extra classes for the outer frame (border, shadow, sizing). */
@@ -41,7 +41,7 @@ const KrakenVideoPlayer = ({ className = "", maxWidth = "100%" }: KrakenVideoPla
         preload="none"
         playsInline
         controls
-        aria-label="Kraken campaign film, 19 seconds"
+        aria-label="Kraken campaign film, 39 seconds"
         onPlay={() => setPlaying(true)}
         onEnded={() => setPlaying(false)}
       >
@@ -53,7 +53,7 @@ const KrakenVideoPlayer = ({ className = "", maxWidth = "100%" }: KrakenVideoPla
           type="button"
           onClick={play}
           className="group absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-accent"
-          aria-label="Play the Kraken campaign film, 19 seconds"
+          aria-label="Play the Kraken campaign film, 39 seconds"
         >
           <span className="absolute inset-0 bg-foreground/0 transition group-hover:bg-foreground/10" />
           <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-foreground bg-accent text-foreground shadow-elegant transition group-hover:scale-105 sm:h-20 sm:w-20">
