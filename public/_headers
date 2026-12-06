@@ -1,0 +1,11 @@
+# Security response headers for cupspace.com.au (7 Dec 2026).
+# CSP is built from what the site loads: its own bundles, self-hosted fonts and
+# media, Netlify Forms posts to "/", /api/cafes, and the OpenFreeMap tiles used by
+# the locations map (MapLibre also needs blob: workers and blob:/data: images).
+# HSTS is left as Netlify sets it. Do not add includeSubDomains or preload here.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
