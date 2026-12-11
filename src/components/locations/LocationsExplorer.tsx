@@ -9,12 +9,14 @@ import type {
 } from "maplibre-gl"
 import { ArrowRight, Coffee, LocateFixed, MapPin, Search } from "lucide-react"
 
+type AustraliaBounds = [[number, number], [number, number]]
+
 type MapLibreApi = {
   Map: new (options: {
     container: HTMLElement
     style: string
-    center: [number, number]
-    zoom: number
+    bounds: AustraliaBounds
+    fitBoundsOptions: { padding: number; maxZoom: number }
     minZoom: number
     maxZoom: number
     attributionControl: { compact: boolean }
@@ -36,8 +38,10 @@ import { cn } from "@/lib/utils"
 import type { PublicCafeLocation } from "@/types/cafes"
 
 const mapStyle = "https://tiles.openfreemap.org/styles/positron"
-const australiaCenter: [longitude: number, latitude: number] = [
-  133.7751, -28.2744,
+// Southwest then northeast, longitude first. Covers the mainland and Tasmania.
+const australiaBounds: AustraliaBounds = [
+  [112, -44],
+  [154, -10],
 ]
 // Suburb / city-area ceiling. Street zoom stays unavailable.
 const coverageMaxZoom = 11
@@ -253,6 +257,7 @@ const LocationsExplorer = ({
 
   useEffect(() => {
     let cancelled = false
+    let resizeObserver: ResizeObserver | null = null
 
     const start = async () => {
       const [loaded] = await Promise.all([
@@ -267,9 +272,9 @@ const LocationsExplorer = ({
       const map = new maplibregl.Map({
         container: mapContainerRef.current,
         style: mapStyle,
-        center: australiaCenter,
-        zoom: 3,
-        minZoom: 2.4,
+        bounds: australiaBounds,
+        fitBoundsOptions: { padding: 24, maxZoom: coverageMaxZoom },
+        minZoom: 2,
         maxZoom: coverageMaxZoom,
         attributionControl: { compact: true },
       })
@@ -281,6 +286,25 @@ const LocationsExplorer = ({
         new maplibregl.NavigationControl({ showCompass: false }),
         "top-right",
       )
+
+      let viewingAustralia = true
+      const showAustralia = () => {
+        if (!viewingAustralia || !map.isStyleLoaded()) return
+        map.resize()
+        map.fitBounds(australiaBounds, {
+          padding: 24,
+          maxZoom: coverageMaxZoom,
+          duration: 0,
+        })
+      }
+      map.on("movestart", (event) => {
+        if (event.originalEvent) viewingAustralia = false
+      })
+      resizeObserver = new ResizeObserver(() => {
+        if (viewingAustralia) showAustralia()
+        else map.resize()
+      })
+      resizeObserver.observe(mapContainerRef.current)
 
       map.on("load", () => {
         map.addSource("cupspace-areas", {
@@ -417,6 +441,8 @@ const LocationsExplorer = ({
         map.on("mouseout", () => {
           map.getCanvas().style.cursor = ""
         })
+
+        showAustralia()
       })
     }
 
@@ -424,6 +450,7 @@ const LocationsExplorer = ({
 
     return () => {
       cancelled = true
+      resizeObserver?.disconnect()
       mapRef.current?.remove()
       mapRef.current = null
     }
