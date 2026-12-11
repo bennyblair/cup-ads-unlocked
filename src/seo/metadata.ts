@@ -59,8 +59,8 @@ const guidePages: PageSeo[] = seoGuides.map((guide) =>
 export const pages: PageSeo[] = [
   page(
     "/",
-    "CupSpace | Cups for Cafés. Reach for Brands.",
-    "Free branded takeaway cups for cafés. Local, trackable cup advertising for brands across Australia. CupSpace is CUPSPACE PTY LTD.",
+    "CupSpace | Coffee Cup Advertising for Local Brands and Real Estate Agents",
+    "Coffee cup advertising for local brands and real estate agents. Put your brand on the cups local cafés serve, and track every scan. CupSpace is CUPSPACE PTY LTD.",
     "Cups for",
     "weekly",
     "1.0",

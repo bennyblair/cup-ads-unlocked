@@ -5,7 +5,7 @@ const steps = [
 ] as const
 
 const ProcessSection = () => (
-  <section id="process" className="section-padding border-b-2 border-foreground bg-foreground text-background">
+  <section id="process" className="border-b-2 border-foreground bg-foreground py-10 text-background sm:py-16 md:py-24">
     <div className="container-custom">
       <div className="mb-9 flex flex-col justify-between gap-5 sm:mb-12 sm:gap-6 md:flex-row md:items-end">
         <div>
@@ -25,7 +25,7 @@ const ProcessSection = () => (
             key={number}
             className={`relative p-6 sm:min-h-[300px] sm:p-9 ${index ? "border-t-2 border-background md:border-l-2 md:border-t-0" : ""}`}
           >
-            <span className="font-display text-5xl leading-none text-accent sm:text-7xl">{number}</span>
+            <span className="font-display text-4xl leading-none text-accent sm:text-6xl">{number}</span>
             <h3 className="mt-6 font-display text-2xl uppercase leading-none sm:mt-12 sm:text-3xl">{title}</h3>
             <p className="mt-4 max-w-sm leading-relaxed text-background/65">{body}</p>
           </article>
