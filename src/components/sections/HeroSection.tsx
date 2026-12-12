@@ -2,9 +2,14 @@ import { ArrowDownRight, ArrowRight, MapPin } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import brandedCup from "@/assets/branded-cups-collection-updated.jpg"
-import { HeroButton } from "@/components/ui/hero-button"
+import type { JourneyAudience } from "@/components/sections/ProcessSection"
+import { heroButtonVariants } from "@/components/ui/hero-button"
 
-const HeroSection = () => (
+const HeroSection = ({
+  onChooseAudience,
+}: {
+  onChooseAudience: (audience: JourneyAudience) => void
+}) => (
   <section id="hero" className="paper-noise relative overflow-hidden border-b-2 border-foreground">
     <div className="container-custom grid items-center gap-8 py-10 sm:gap-10 sm:py-12 lg:grid-cols-[1.08fr_0.72fr] lg:gap-10 lg:py-6">
       <div className="relative z-10">
@@ -19,28 +24,30 @@ const HeroSection = () => (
           every scan.
         </p>
         <p className="mt-3 max-w-2xl pl-4 text-sm font-semibold text-foreground/70 sm:pl-5">
-          For local brands and real estate agents.
-        </p>
-        <p className="mt-2 max-w-2xl pl-4 text-sm font-bold sm:pl-5">
-          <Link
-            to="/cafe-form"
-            className="border-b-2 border-foreground pb-0.5 transition hover:border-primary hover:text-primary"
-          >
-            Run a café? Get cups supplied free.
-          </Link>
+          For local brands and real estate agents. Cafés get the cups supplied free.
         </p>
 
-        <div className="mt-7 flex flex-col gap-4 sm:mt-8 sm:flex-row">
-          <Link to="/#plan">
-            <HeroButton size="lg" className="w-full sm:w-auto">
-              Plan a campaign <ArrowRight className="ml-2 h-4 w-4" />
-            </HeroButton>
-          </Link>
-          <Link to="/cafe-form">
-            <HeroButton size="lg" variant="outline" className="w-full sm:w-auto">
-              Get cups supplied <ArrowDownRight className="ml-2 h-4 w-4" />
-            </HeroButton>
-          </Link>
+        <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+          <a
+            href="#journey"
+            className={heroButtonVariants({ size: "lg", className: "w-full sm:w-auto" })}
+            onClick={(event) => {
+              event.preventDefault()
+              onChooseAudience("brand")
+            }}
+          >
+            I&apos;m a brand <ArrowRight className="ml-2 h-4 w-4" />
+          </a>
+          <a
+            href="#journey"
+            className={heroButtonVariants({ variant: "accent", size: "lg", className: "w-full sm:w-auto" })}
+            onClick={(event) => {
+              event.preventDefault()
+              onChooseAudience("cafe")
+            }}
+          >
+            I&apos;m a café <ArrowDownRight className="ml-2 h-4 w-4" />
+          </a>
         </div>
 
         <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm font-bold">

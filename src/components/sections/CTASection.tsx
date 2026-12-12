@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { submitNetlifyForm } from "@/lib/netlify-forms"
+import { cn } from "@/lib/utils"
 
 const sides = [
   {
@@ -27,34 +28,29 @@ const sides = [
   },
 ] as const
 
-const SideCard = ({
-  side,
-  compact = false,
-}: {
-  side: (typeof sides)[number]
-  compact?: boolean
-}) => {
+const SideCard = ({ side }: { side: (typeof sides)[number] }) => {
   const isBrand = side.id === "brand"
   return (
     <article
+      id={isBrand ? "brand-cta" : "cafe-join"}
       className={
         isBrand
-          ? `h-full bg-primary text-primary-foreground ${compact ? "p-5" : "p-6 sm:p-10 lg:p-12"}`
-          : `h-full bg-accent text-accent-foreground ${compact ? "p-5" : "p-6 sm:p-10 lg:p-12"}`
+          ? "h-full bg-primary p-5 text-primary-foreground md:p-10 lg:p-12"
+          : "h-full bg-accent p-5 text-accent-foreground md:p-10 lg:p-12"
       }
     >
       <p className={`text-xs font-bold uppercase tracking-[0.2em] ${isBrand ? "text-accent" : ""}`}>
         {side.kicker}
       </p>
-      <h3 className={`font-display uppercase leading-[0.95] ${compact ? "mt-4 text-3xl" : "mt-6 text-4xl sm:mt-8 sm:text-6xl sm:leading-[0.9]"}`}>
+      <h3 className="mt-4 font-display text-3xl uppercase leading-[0.95] md:mt-8 md:text-6xl md:leading-[0.9]">
         {side.title}
       </h3>
-      <p className={`max-w-lg leading-relaxed ${isBrand ? "text-primary-foreground/75" : "text-accent-foreground/75"} ${compact ? "mt-3 text-base" : "mt-6 text-lg"}`}>
+      <p className={`mt-3 max-w-lg text-base leading-relaxed md:mt-6 md:text-lg ${isBrand ? "text-primary-foreground/75" : "text-accent-foreground/75"}`}>
         {side.body}
       </p>
       <Link
         to={side.href}
-        className={`inline-flex items-center gap-2 border-b-2 pb-1 text-sm font-bold uppercase tracking-[0.1em] ${compact ? "mt-5" : "mt-9"} ${isBrand ? "border-accent" : "border-foreground"}`}
+        className={`mt-5 inline-flex items-center gap-2 border-b-2 pb-1 text-sm font-bold uppercase tracking-[0.1em] md:mt-9 ${isBrand ? "border-accent" : "border-foreground"}`}
       >
         {side.cta} <ArrowRight className="h-4 w-4" />
       </Link>
@@ -86,15 +82,8 @@ const CTASection = () => {
         <span className="eyebrow mb-7">Choose your side</span>
         <h2 className="heading-section max-w-5xl">Ready for the next coffee run?</h2>
 
-        <div className="mt-8 hidden border-2 border-foreground md:grid md:grid-cols-2">
-          <SideCard side={sides[0]} />
-          <div className="border-t-2 border-foreground md:border-l-2 md:border-t-0">
-            <SideCard side={sides[1]} />
-          </div>
-        </div>
-
-        <div className="mt-6 border-2 border-foreground md:hidden">
-          <div className="grid grid-cols-2" role="tablist" aria-label="Choose your side">
+        <div className="mt-8 border-2 border-foreground md:grid md:grid-cols-2">
+          <div className="grid grid-cols-2 md:hidden" role="tablist" aria-label="Choose your side">
             {sides.map((item) => {
               const selected = side === item.id
               return (
@@ -117,7 +106,17 @@ const CTASection = () => {
               )
             })}
           </div>
-          <SideCard side={sides.find((item) => item.id === side) ?? sides[0]} compact />
+          {sides.map((item, index) => (
+            <div
+              key={item.id}
+              className={cn(
+                index > 0 && "md:border-l-2 md:border-foreground",
+                side === item.id ? undefined : "max-md:hidden",
+              )}
+            >
+              <SideCard side={item} />
+            </div>
+          ))}
         </div>
 
         <div className="mt-8 grid gap-6 border-t-2 border-foreground pt-8 sm:mt-12 sm:gap-10 sm:pt-10 lg:grid-cols-[0.75fr_1.25fr]">
