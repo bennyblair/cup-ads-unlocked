@@ -8,8 +8,63 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { submitNetlifyForm } from "@/lib/netlify-forms"
 
+const sides = [
+  {
+    id: "brand",
+    kicker: "I'm a brand",
+    title: "Put your campaign in hand.",
+    body: "Tell us who you want to reach and where you want the cups to land.",
+    href: "/advertiser-form",
+    cta: "Build a campaign brief",
+  },
+  {
+    id: "cafe",
+    kicker: "I run a café",
+    title: "Get your cup costs covered.",
+    body: "Join the network and tell us what your café needs each week.",
+    href: "/cafe-form",
+    cta: "Apply as a café",
+  },
+] as const
+
+const SideCard = ({
+  side,
+  compact = false,
+}: {
+  side: (typeof sides)[number]
+  compact?: boolean
+}) => {
+  const isBrand = side.id === "brand"
+  return (
+    <article
+      className={
+        isBrand
+          ? `h-full bg-primary text-primary-foreground ${compact ? "p-5" : "p-6 sm:p-10 lg:p-12"}`
+          : `h-full bg-accent text-accent-foreground ${compact ? "p-5" : "p-6 sm:p-10 lg:p-12"}`
+      }
+    >
+      <p className={`text-xs font-bold uppercase tracking-[0.2em] ${isBrand ? "text-accent" : ""}`}>
+        {side.kicker}
+      </p>
+      <h3 className={`font-display uppercase leading-[0.95] ${compact ? "mt-4 text-3xl" : "mt-6 text-4xl sm:mt-8 sm:text-6xl sm:leading-[0.9]"}`}>
+        {side.title}
+      </h3>
+      <p className={`max-w-lg leading-relaxed ${isBrand ? "text-primary-foreground/75" : "text-accent-foreground/75"} ${compact ? "mt-3 text-base" : "mt-6 text-lg"}`}>
+        {side.body}
+      </p>
+      <Link
+        to={side.href}
+        className={`inline-flex items-center gap-2 border-b-2 pb-1 text-sm font-bold uppercase tracking-[0.1em] ${compact ? "mt-5" : "mt-9"} ${isBrand ? "border-accent" : "border-foreground"}`}
+      >
+        {side.cta} <ArrowRight className="h-4 w-4" />
+      </Link>
+    </article>
+  )
+}
+
 const CTASection = () => {
   const [submissionState, setSubmissionState] = useState<"idle" | "submitting" | "success" | "error">("idle")
+  const [side, setSide] = useState<(typeof sides)[number]["id"]>("brand")
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -26,32 +81,46 @@ const CTASection = () => {
   }
 
   return (
-    <section id="cta" className="paper-noise section-padding border-b-2 border-foreground">
+    <section id="cta" className="paper-noise border-b-2 border-foreground py-8 sm:py-14 md:py-24">
       <div className="container-custom">
         <span className="eyebrow mb-7">Choose your side</span>
         <h2 className="heading-section max-w-5xl">Ready for the next coffee run?</h2>
 
-        <div className="mt-9 grid border-2 border-foreground sm:mt-12 lg:grid-cols-2">
-          <article className="bg-primary p-6 text-primary-foreground sm:p-10 lg:p-12">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">I&apos;m a brand</p>
-            <h3 className="mt-6 font-display text-4xl uppercase leading-[0.95] sm:mt-8 sm:text-6xl sm:leading-[0.9]">Put your campaign in hand.</h3>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-primary-foreground/75">Tell us who you want to reach and where you want the cups to land.</p>
-            <Link to="/advertiser-form" className="mt-9 inline-flex items-center gap-2 border-b-2 border-accent pb-1 text-sm font-bold uppercase tracking-[0.1em]">
-              Build a campaign brief <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
-
-          <article className="border-t-2 border-foreground bg-accent p-6 text-accent-foreground sm:p-10 lg:border-l-2 lg:border-t-0 lg:p-12">
-            <p className="text-xs font-bold uppercase tracking-[0.2em]">I run a café</p>
-            <h3 className="mt-6 font-display text-4xl uppercase leading-[0.95] sm:mt-8 sm:text-6xl sm:leading-[0.9]">Get your cup costs covered.</h3>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-accent-foreground/75">Join the network and tell us what your café needs each week.</p>
-            <Link to="/cafe-form" className="mt-9 inline-flex items-center gap-2 border-b-2 border-foreground pb-1 text-sm font-bold uppercase tracking-[0.1em]">
-              Apply as a café <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
+        <div className="mt-8 hidden border-2 border-foreground md:grid md:grid-cols-2">
+          <SideCard side={sides[0]} />
+          <div className="border-t-2 border-foreground md:border-l-2 md:border-t-0">
+            <SideCard side={sides[1]} />
+          </div>
         </div>
 
-        <div className="mt-12 grid gap-8 border-t-2 border-foreground pt-10 sm:mt-16 sm:gap-10 sm:pt-12 lg:grid-cols-[0.75fr_1.25fr]">
+        <div className="mt-6 border-2 border-foreground md:hidden">
+          <div className="grid grid-cols-2" role="tablist" aria-label="Choose your side">
+            {sides.map((item) => {
+              const selected = side === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setSide(item.id)}
+                  className={`min-h-12 border-b-2 border-foreground px-3 text-xs font-bold uppercase tracking-[0.08em] ${
+                    selected
+                      ? item.id === "brand"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-accent text-accent-foreground"
+                      : "bg-background text-foreground"
+                  }`}
+                >
+                  {item.kicker}
+                </button>
+              )
+            })}
+          </div>
+          <SideCard side={sides.find((item) => item.id === side) ?? sides[0]} compact />
+        </div>
+
+        <div className="mt-8 grid gap-6 border-t-2 border-foreground pt-8 sm:mt-12 sm:gap-10 sm:pt-10 lg:grid-cols-[0.75fr_1.25fr]">
           <div>
             <p className="font-display text-4xl uppercase leading-[0.95] sm:text-5xl">Not sure where you fit?</p>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">Send a straight question. It goes to the CupSpace team.</p>

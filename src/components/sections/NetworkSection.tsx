@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 
+import { HeroButton } from "@/components/ui/hero-button"
+
 const LocationsExplorer = lazy(
   () => import("@/components/locations/LocationsExplorer"),
 )
@@ -37,8 +39,8 @@ const NetworkSection = () => {
           </div>
           <div className="lg:pb-2">
             <p className="text-lg font-medium leading-relaxed text-muted-foreground">
-              Explore anonymous, approximate markers for CupSpace coverage, or
-              request the exact Australian suburb your campaign needs.
+              Explore CupSpace coverage by area, or request the exact Australian
+              suburb your campaign needs.
             </p>
             <Link
               to="/locations"
@@ -67,6 +69,12 @@ const NetworkSection = () => {
             Map loads as you approach this section
           </div>
         )}
+
+        <div className="mt-8 flex justify-center sm:mt-10">
+          <Link to="/#plan">
+            <HeroButton size="lg">Plan a campaign</HeroButton>
+          </Link>
+        </div>
       </div>
     </section>
   )

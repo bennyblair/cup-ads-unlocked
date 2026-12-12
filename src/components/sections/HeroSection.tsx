@@ -6,7 +6,7 @@ import { HeroButton } from "@/components/ui/hero-button"
 
 const HeroSection = () => (
   <section id="hero" className="paper-noise relative overflow-hidden border-b-2 border-foreground">
-    <div className="container-custom grid items-center gap-10 py-12 sm:gap-12 sm:py-14 lg:min-h-[calc(100svh-70px)] lg:grid-cols-[1.08fr_0.72fr] lg:gap-16 lg:py-20">
+    <div className="container-custom grid items-center gap-8 py-10 sm:gap-10 sm:py-12 lg:grid-cols-[1.08fr_0.72fr] lg:gap-10 lg:py-6">
       <div className="relative z-10">
         <span className="eyebrow mb-6 sm:mb-7">Australia&apos;s cup media network</span>
         <h1 className="heading-hero max-w-5xl">
@@ -14,13 +14,24 @@ const HeroSection = () => (
           <br />
           Reach for <span className="text-accent [-webkit-text-stroke:2px_hsl(var(--foreground))]">brands.</span>
         </h1>
-        <p className="text-hero-sub mt-6 max-w-2xl border-l-4 border-primary pl-4 sm:mt-8 sm:pl-5">
-          Free branded takeaway cups for cafés. Local, trackable campaigns for
-          advertisers. One useful piece of media, carried through the community.
+        <p className="text-hero-sub mt-6 max-w-2xl border-l-4 border-primary pl-4 sm:mt-7 sm:pl-5">
+          Put your brand on the cups your local cafés serve every morning. Track
+          every scan.
+        </p>
+        <p className="mt-3 max-w-2xl pl-4 text-sm font-semibold text-foreground/70 sm:pl-5">
+          For local brands and real estate agents.
+        </p>
+        <p className="mt-2 max-w-2xl pl-4 text-sm font-bold sm:pl-5">
+          <Link
+            to="/cafe-form"
+            className="border-b-2 border-foreground pb-0.5 transition hover:border-primary hover:text-primary"
+          >
+            Run a café? Get cups supplied free.
+          </Link>
         </p>
 
-        <div className="mt-7 flex flex-col gap-4 sm:mt-9 sm:flex-row">
-          <Link to="/advertiser-form">
+        <div className="mt-7 flex flex-col gap-4 sm:mt-8 sm:flex-row">
+          <Link to="/#plan">
             <HeroButton size="lg" className="w-full sm:w-auto">
               Plan a campaign <ArrowRight className="ml-2 h-4 w-4" />
             </HeroButton>
@@ -54,7 +65,7 @@ const HeroSection = () => (
         </div>
       </div>
 
-      <div className="relative mx-auto w-[calc(100%-1rem)] max-w-[340px] sm:max-w-[440px] lg:mr-2 lg:max-w-[520px]">
+      <div className="relative mx-auto w-[calc(100%-1rem)] max-w-[340px] sm:max-w-[400px] lg:mr-2 lg:max-w-[400px]">
         <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-accent sm:-left-8 sm:-top-8" />
         <figure className="relative border-2 border-foreground bg-primary p-3 shadow-[10px_10px_0_hsl(var(--foreground))]">
           <div className="relative aspect-[4/5] overflow-hidden bg-primary">

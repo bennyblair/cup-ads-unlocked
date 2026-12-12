@@ -1,4 +1,5 @@
 import SiteHeader from "@/components/layout/SiteHeader"
+import CampaignPlanSection from "@/components/sections/CampaignPlanSection"
 import CTASection from "@/components/sections/CTASection"
 import Footer from "@/components/sections/Footer"
 import ExplainerVideoSection from "@/components/sections/ExplainerVideoSection"
@@ -14,12 +15,13 @@ const Index = () => (
     <SiteHeader />
     <main>
       <HeroSection />
+      <KrakenCampaignSection />
       <ExplainerVideoSection />
+      <CampaignPlanSection />
       <ProblemSection />
       <SolutionSection />
       <NetworkSection />
       <ProcessSection />
-      <KrakenCampaignSection />
       <CTASection />
     </main>
     <Footer />

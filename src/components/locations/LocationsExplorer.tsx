@@ -3,25 +3,25 @@ import { Link } from "react-router-dom"
 import type {
   GeoJSONSource,
   IControl,
-  LngLatBounds,
   Map as MapLibreMap,
   MapGeoJSONFeature,
   MapMouseEvent,
 } from "maplibre-gl"
 import { ArrowRight, Coffee, LocateFixed, MapPin, Search } from "lucide-react"
 
+type AustraliaBounds = [[number, number], [number, number]]
+
 type MapLibreApi = {
   Map: new (options: {
     container: HTMLElement
     style: string
-    center: [number, number]
-    zoom: number
+    bounds: AustraliaBounds
+    fitBoundsOptions: { padding: number; maxZoom: number }
     minZoom: number
     maxZoom: number
     attributionControl: { compact: boolean }
   }) => MapLibreMap
   NavigationControl: new (options: { showCompass: boolean }) => IControl
-  LngLatBounds: new () => LngLatBounds
 }
 
 import {
@@ -38,9 +38,14 @@ import { cn } from "@/lib/utils"
 import type { PublicCafeLocation } from "@/types/cafes"
 
 const mapStyle = "https://tiles.openfreemap.org/styles/positron"
-const australiaCenter: [longitude: number, latitude: number] = [
-  133.7751, -28.2744,
+// Southwest then northeast, longitude first. Covers the mainland and Tasmania.
+const australiaBounds: AustraliaBounds = [
+  [112, -44],
+  [154, -10],
 ]
+// Suburb / city-area ceiling. Street zoom stays unavailable.
+const coverageMaxZoom = 11
+const coverageFocusZoom = 10.2
 
 interface LocationArea {
   id: string
@@ -115,19 +120,47 @@ const groupLocationsByArea = (locations: NetworkLocation[]) => {
   })
 }
 
-const toFeatureCollection = (locations: NetworkLocation[]) => ({
+const median = (values: number[]) => {
+  const sorted = [...values].sort((left, right) => left - right)
+  const middle = Math.floor(sorted.length / 2)
+  if (sorted.length % 2 === 0) {
+    return (sorted[middle - 1] + sorted[middle]) / 2
+  }
+  return sorted[middle]
+}
+
+// One coarse centre per area, snapped so a circle cannot sit on a single venue
+// or on an outlying scatter point (including the Port Melbourne harbour dot).
+const areaDisplayCoordinate = (
+  area: LocationArea,
+): NetworkLocation["coordinates"] => {
+  const step = 0.02
+  const longitude = median(
+    area.locations.map((location) => location.coordinates[0]),
+  )
+  const latitude = median(
+    area.locations.map((location) => location.coordinates[1]),
+  )
+
+  return [
+    Math.round(longitude / step) * step,
+    Math.round(latitude / step) * step,
+  ]
+}
+
+const toAreaCollection = (areas: LocationArea[]) => ({
   type: "FeatureCollection" as const,
-  features: locations.map((location) => ({
+  features: areas.map((area) => ({
     type: "Feature" as const,
-    id: location.id,
+    id: area.id,
     geometry: {
       type: "Point" as const,
-      coordinates: location.coordinates,
+      coordinates: areaDisplayCoordinate(area),
     },
     properties: {
-      ...location,
-      areaId: getAreaId(location),
-      coordinates: undefined,
+      areaId: area.id,
+      name: area.name,
+      count: area.locations.length,
     },
   })),
 })
@@ -141,7 +174,7 @@ const LocationsExplorer = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
-  const maplibreRef = useRef<MapLibreApi | null>(null)
+  const areasRef = useRef<LocationArea[]>([])
   const [selectedAreaId, setSelectedAreaId] = useState("")
   const [query, setQuery] = useState("")
   const [publishedCafes, setPublishedCafes] = useState<PublicCafeLocation[]>([])
@@ -206,6 +239,7 @@ const LocationsExplorer = ({
     () => groupLocationsByArea(filteredLocations),
     [filteredLocations],
   )
+  areasRef.current = filteredAreas
 
   const selectedArea =
     filteredAreas.find((area) => area.id === selectedAreaId) ??
@@ -223,6 +257,7 @@ const LocationsExplorer = ({
 
   useEffect(() => {
     let cancelled = false
+    let resizeObserver: ResizeObserver | null = null
 
     const start = async () => {
       const [loaded] = await Promise.all([
@@ -234,176 +269,188 @@ const LocationsExplorer = ({
         return
       }
 
-      maplibreRef.current = maplibregl
-
       const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      style: mapStyle,
-      center: australiaCenter,
-      zoom: 3,
-      minZoom: 2.4,
-      maxZoom: 16,
-      attributionControl: { compact: true },
-    })
-
-    mapRef.current = map
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right")
-
-    map.on("load", () => {
-      const cafes = networkLocations.filter((location) => location.kind === "cafe")
-
-      map.addSource("cupspace-cafes", {
-        type: "geojson",
-        data: toFeatureCollection(cafes),
-        cluster: true,
-        clusterMaxZoom: 11,
-        clusterRadius: 48,
+        container: mapContainerRef.current,
+        style: mapStyle,
+        bounds: australiaBounds,
+        fitBoundsOptions: { padding: 24, maxZoom: coverageMaxZoom },
+        minZoom: 2,
+        maxZoom: coverageMaxZoom,
+        attributionControl: { compact: true },
       })
 
-      map.addLayer({
-        id: "cafe-clusters",
-        type: "circle",
-        source: "cupspace-cafes",
-        filter: ["has", "point_count"],
-        paint: {
-          "circle-color": "#176746",
-          "circle-radius": ["step", ["get", "point_count"], 18, 10, 24, 30, 30],
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 2,
-        },
+      mapRef.current = map
+      map.dragRotate.disable()
+      map.touchZoomRotate.disableRotation()
+      map.addControl(
+        new maplibregl.NavigationControl({ showCompass: false }),
+        "top-right",
+      )
+
+      let viewingAustralia = true
+      const showAustralia = () => {
+        if (!viewingAustralia || !map.isStyleLoaded()) return
+        map.resize()
+        map.fitBounds(australiaBounds, {
+          padding: 24,
+          maxZoom: coverageMaxZoom,
+          duration: 0,
+        })
+      }
+      map.on("movestart", (event) => {
+        if (event.originalEvent) viewingAustralia = false
       })
-
-      map.addLayer({
-        id: "cafe-cluster-count",
-        type: "symbol",
-        source: "cupspace-cafes",
-        filter: ["has", "point_count"],
-        layout: {
-          "text-field": ["get", "point_count_abbreviated"],
-          "text-size": 12,
-        },
-        paint: {
-          "text-color": "#ffffff",
-        },
+      resizeObserver = new ResizeObserver(() => {
+        if (viewingAustralia) showAustralia()
+        else map.resize()
       })
+      resizeObserver.observe(mapContainerRef.current)
 
-      map.addLayer({
-        id: "cafe-points",
-        type: "circle",
-        source: "cupspace-cafes",
-        filter: ["!", ["has", "point_count"]],
-        paint: {
-          "circle-radius": 9,
-          "circle-color": "#176746",
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 3,
-        },
-      })
+      map.on("load", () => {
+        map.addSource("cupspace-areas", {
+          type: "geojson",
+          data: toAreaCollection(areasRef.current),
+        })
 
-      map.addLayer({
-        id: "cafe-cluster-hit",
-        type: "circle",
-        source: "cupspace-cafes",
-        filter: ["has", "point_count"],
-        paint: {
-          "circle-radius": 32,
-          "circle-color": "#176746",
-          "circle-opacity": 0.01,
-        },
-      })
+        map.addLayer({
+          id: "cafe-area-halo",
+          type: "circle",
+          source: "cupspace-areas",
+          paint: {
+            "circle-color": "#176746",
+            "circle-opacity": 0.22,
+            "circle-blur": 0.75,
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              2.4,
+              18,
+              6,
+              32,
+              8,
+              48,
+              11,
+              84,
+            ],
+          },
+        })
 
-      map.addLayer({
-        id: "cafe-point-hit",
-        type: "circle",
-        source: "cupspace-cafes",
-        filter: ["!", ["has", "point_count"]],
-        paint: {
-          "circle-radius": 18,
-          "circle-color": "#176746",
-          "circle-opacity": 0.01,
-        },
-      })
+        map.addLayer({
+          id: "cafe-area",
+          type: "circle",
+          source: "cupspace-areas",
+          paint: {
+            "circle-color": "#176746",
+            "circle-opacity": 0.72,
+            "circle-blur": 0.25,
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 2,
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              2.4,
+              10,
+              6,
+              18,
+              8,
+              28,
+              11,
+              52,
+            ],
+          },
+        })
 
-      const interactiveLayerIds = ["cafe-cluster-hit", "cafe-point-hit"]
+        map.addLayer({
+          id: "cafe-area-count",
+          type: "symbol",
+          source: "cupspace-areas",
+          minzoom: 6,
+          layout: {
+            "text-field": ["to-string", ["get", "count"]],
+            "text-size": 12,
+          },
+          paint: {
+            "text-color": "#ffffff",
+          },
+        })
 
-      const getFeatureCoordinates = (feature: MapGeoJSONFeature) =>
-        (
-          feature.geometry as GeoJSON.Point | undefined
-        )?.coordinates as [number, number] | undefined
+        map.addLayer({
+          id: "cafe-area-hit",
+          type: "circle",
+          source: "cupspace-areas",
+          paint: {
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              2.4,
+              18,
+              6,
+              32,
+              8,
+              48,
+              11,
+              84,
+            ],
+            "circle-color": "#176746",
+            "circle-opacity": 0.01,
+          },
+        })
 
-      const selectCafe = (feature: MapGeoJSONFeature) => {
-        const areaId = feature.properties?.areaId
-        if (typeof areaId === "string") {
-          setSelectedAreaId(areaId)
-        }
+        const getFeatureCoordinates = (feature: MapGeoJSONFeature) =>
+          (feature.geometry as GeoJSON.Point | undefined)?.coordinates as
+            | [number, number]
+            | undefined
 
-        const coordinates = getFeatureCoordinates(feature)
-        if (coordinates) {
+        const focusCoverage = (feature: MapGeoJSONFeature) => {
+          const areaId = feature.properties?.areaId
+          if (typeof areaId === "string") {
+            setSelectedAreaId(areaId)
+          }
+
+          const coordinates = getFeatureCoordinates(feature)
+          if (!coordinates) return
+
           map.flyTo({
             center: coordinates,
-            zoom: Math.min(15, Math.max(map.getZoom() + 1, 13)),
+            zoom: Math.min(
+              coverageMaxZoom,
+              Math.max(map.getZoom(), coverageFocusZoom),
+            ),
             duration: 850,
             essential: true,
           })
         }
-      }
 
-      const zoomIntoCluster = async (feature: MapGeoJSONFeature) => {
-        const clusterId = Number(feature.properties?.cluster_id)
-        const source = map.getSource("cupspace-cafes") as GeoJSONSource
-        if (!Number.isInteger(clusterId)) {
-          return
-        }
+        const getInteractiveFeatures = (event: MapMouseEvent) =>
+          map.queryRenderedFeatures(event.point, { layers: ["cafe-area-hit"] })
 
-        const expansionZoom = await source.getClusterExpansionZoom(clusterId)
-        const coordinates = getFeatureCoordinates(feature)
+        map.on("click", (event) => {
+          const feature = getInteractiveFeatures(event)[0]
+          if (feature) focusCoverage(feature)
+        })
 
-        if (coordinates) {
-          map.flyTo({
-            center: coordinates,
-            zoom: Math.min(
-              14,
-              Math.max(expansionZoom, map.getZoom() + 2, 9),
-            ),
-            duration: 900,
-            essential: true,
-          })
-        }
-      }
+        map.on("mousemove", (event) => {
+          map.getCanvas().style.cursor = getInteractiveFeatures(event).length
+            ? "pointer"
+            : ""
+        })
 
-      const getInteractiveFeatures = (event: MapMouseEvent) =>
-        map.queryRenderedFeatures(event.point, { layers: interactiveLayerIds })
+        map.on("mouseout", () => {
+          map.getCanvas().style.cursor = ""
+        })
 
-      map.on("click", (event) => {
-        const feature = getInteractiveFeatures(event)[0]
-        if (!feature) {
-          return
-        }
-
-        if (Number.isInteger(Number(feature.properties?.cluster_id))) {
-          void zoomIntoCluster(feature)
-        } else {
-          selectCafe(feature)
-        }
+        showAustralia()
       })
-
-      map.on("mousemove", (event) => {
-        map.getCanvas().style.cursor = getInteractiveFeatures(event).length
-          ? "pointer"
-          : ""
-      })
-
-      map.on("mouseout", () => {
-        map.getCanvas().style.cursor = ""
-      })
-    })
-
     }
 
     void start()
 
     return () => {
       cancelled = true
+      resizeObserver?.disconnect()
       mapRef.current?.remove()
       mapRef.current = null
     }
@@ -416,44 +463,26 @@ const LocationsExplorer = ({
     }
 
     const updateSources = () => {
-      const cafes = filteredLocations.filter((location) => location.kind === "cafe")
-      ;(map.getSource("cupspace-cafes") as GeoJSONSource | undefined)?.setData(
-        toFeatureCollection(cafes),
+      ;(map.getSource("cupspace-areas") as GeoJSONSource | undefined)?.setData(
+        toAreaCollection(filteredAreas),
       )
     }
 
-    if (map.isStyleLoaded()) {
+    if (map.isStyleLoaded() && map.getSource("cupspace-areas")) {
       updateSources()
     } else {
       map.once("load", updateSources)
     }
-  }, [filteredLocations])
+  }, [filteredAreas])
 
   const focusArea = (area: LocationArea) => {
     setSelectedAreaId(area.id)
     const map = mapRef.current
-    if (!map) {
-      return
-    }
-
-    if (area.locations.length > 1) {
-      const maplibregl = maplibreRef.current
-      if (!maplibregl) {
-        return
-      }
-      const bounds = new maplibregl.LngLatBounds()
-      area.locations.forEach((location) => bounds.extend(location.coordinates))
-      map.fitBounds(bounds, {
-        padding: 90,
-        maxZoom: 13,
-        essential: true,
-      })
-      return
-    }
+    if (!map) return
 
     map.flyTo({
-      center: area.coordinates,
-      zoom: area.kind === "cafe" ? 13 : 10,
+      center: areaDisplayCoordinate(area),
+      zoom: coverageFocusZoom,
       essential: true,
     })
   }
@@ -471,13 +500,13 @@ const LocationsExplorer = ({
             ref={mapContainerRef}
             className="absolute inset-0"
             style={{ position: "absolute" }}
-            aria-label="Interactive map of CupSpace partner cafés across Australia"
+            aria-label="Map of CupSpace coverage areas across Australia. Circles show a suburb or city area, not an exact café."
           />
 
           <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2 sm:right-auto">
             <div className="flex items-center gap-2 border-2 border-foreground bg-background px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-primary shadow-[4px_4px_0_hsl(var(--foreground))]">
               <span className="h-3 w-3 rounded-full bg-primary ring-2 ring-white" />
-              Live partner cafés · Click a circle to zoom
+              Area coverage, not exact venues
             </div>
           </div>
         </div>

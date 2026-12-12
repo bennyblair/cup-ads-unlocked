@@ -21,15 +21,15 @@ const Locations = () => {
               <h1 className="heading-section mb-0">Pick your patch.</h1>
             </div>
             <p className="max-w-xl text-lg font-medium leading-relaxed text-muted-foreground lg:pb-2">
-              Explore the CupSpace network. Click a circle to zoom, choose an
-              area, or request the suburb your campaign needs.
+              See CupSpace coverage by area. Choose a patch, or request the
+              suburb your campaign needs.
             </p>
           </div>
 
           <LocationsExplorer className="mt-12 rounded-none border-2 border-foreground shadow-[9px_9px_0_hsl(var(--foreground))]" />
           <p className="mt-5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-            Public markers are intentionally approximate and do not reveal café
-            names, contact information or private delivery coordinates.
+            Coverage is shown by area, not by venue. Public circles do not reveal
+            café names, contact information or private delivery coordinates.
           </p>
         </section>
       </main>

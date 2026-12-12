@@ -7,7 +7,7 @@ const KrakenCampaignSection = () => (
   <section
     id="kraken-campaign"
     aria-labelledby="kraken-campaign-heading"
-    className="border-b-2 border-foreground bg-background py-12 sm:py-16 lg:py-20"
+    className="border-b-2 border-foreground bg-background py-8 sm:py-12 lg:py-16"
   >
     <div className="container-custom flex flex-col items-center gap-8 text-center md:flex-row md:justify-center md:gap-16 md:text-left">
       <div className="max-w-md">
