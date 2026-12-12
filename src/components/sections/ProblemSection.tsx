@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowUpRight } from "lucide-react"
 
+import { cn } from "@/lib/utils"
+
 const sides = [
   {
     id: "cafe",
@@ -31,34 +33,30 @@ const sides = [
 
 const SidePanel = ({
   side,
-  compact = false,
+  className,
 }: {
   side: (typeof sides)[number]
-  compact?: boolean
+  className?: string
 }) => (
   <article
-    className={`${side.panelClass} ${
-      compact
-        ? "px-4 py-6"
-        : "px-4 py-10 sm:px-10 sm:py-16 lg:px-[max(3rem,calc((100vw-1440px)/2+3rem))] lg:py-24"
-    }`}
+    className={cn(
+      side.panelClass,
+      "px-4 py-6 md:px-10 md:py-16 lg:px-[max(3rem,calc((100vw-1440px)/2+3rem))] lg:py-24",
+      className,
+    )}
   >
-    <p className={`text-xs font-bold uppercase tracking-[0.2em] ${side.kickerClass} ${compact ? "mb-4" : "mb-8"}`}>
+    <p className={`mb-4 text-xs font-bold uppercase tracking-[0.2em] md:mb-8 ${side.kickerClass}`}>
       {side.kicker}
     </p>
-    <h2
-      className={`font-display uppercase leading-[0.95] tracking-[-0.04em] ${
-        compact ? "text-3xl" : "text-4xl sm:text-6xl sm:leading-[0.9] lg:text-7xl"
-      }`}
-    >
+    <h2 className="font-display text-3xl uppercase leading-[0.95] tracking-[-0.04em] md:text-6xl md:leading-[0.9] lg:text-7xl">
       {side.title}
     </h2>
-    <p className={`max-w-xl text-lg leading-relaxed ${side.bodyClass} ${compact ? "mt-4 text-base" : "mt-7"}`}>
+    <p className={`mt-4 max-w-xl text-base leading-relaxed md:mt-7 md:text-lg ${side.bodyClass}`}>
       {side.body}
     </p>
     <Link
       to={side.href}
-      className={`inline-flex items-center gap-2 border-b-2 pb-1 text-sm font-bold uppercase tracking-[0.1em] ${side.linkClass} ${compact ? "mt-5" : "mt-9"}`}
+      className={`mt-5 inline-flex items-center gap-2 border-b-2 pb-1 text-sm font-bold uppercase tracking-[0.1em] md:mt-9 ${side.linkClass}`}
     >
       {side.cta} <ArrowUpRight className="h-4 w-4" />
     </Link>
@@ -70,33 +68,33 @@ const ProblemSection = () => {
 
   return (
     <section id="problem" className="border-b-2 border-foreground">
-      <div className="hidden md:grid md:grid-cols-2">
-        {sides.map((item) => (
-          <SidePanel key={item.id} side={item} />
-        ))}
+      <div className="grid grid-cols-2 md:hidden" role="tablist" aria-label="Cafés or brands">
+        {sides.map((item) => {
+          const selected = side === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setSide(item.id)}
+              className={`min-h-12 border-b-2 border-foreground px-3 text-xs font-bold uppercase tracking-[0.08em] ${
+                selected ? item.panelClass : "bg-background text-foreground"
+              }`}
+            >
+              {item.kicker}
+            </button>
+          )
+        })}
       </div>
-
-      <div className="md:hidden">
-        <div className="grid grid-cols-2" role="tablist" aria-label="Cafés or brands">
-          {sides.map((item) => {
-            const selected = side === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setSide(item.id)}
-                className={`min-h-12 border-b-2 border-foreground px-3 text-xs font-bold uppercase tracking-[0.08em] ${
-                  selected ? item.panelClass : "bg-background text-foreground"
-                }`}
-              >
-                {item.kicker}
-              </button>
-            )
-          })}
-        </div>
-        <SidePanel side={sides.find((item) => item.id === side) ?? sides[1]} compact />
+      <div className="md:grid md:grid-cols-2">
+        {sides.map((item) => (
+          <SidePanel
+            key={item.id}
+            side={item}
+            className={side === item.id ? undefined : "max-md:hidden"}
+          />
+        ))}
       </div>
     </section>
   )
