@@ -82,13 +82,17 @@ const audiences = [
   {
     id: "brand" as const,
     label: "I'm a brand",
-    note: "You choose the cafés. Nothing is printed until you approve them.",
+    pitchTitle: "Reach that leaves the screen.",
+    pitch:
+      "Put your campaign in people's hands, choose the areas that matter, and use trackable QR codes to turn attention into action.",
     steps: brandSteps,
   },
   {
     id: "cafe" as const,
     label: "I'm a café",
-    note: "Free branded cups. One less cost each week.",
+    pitchTitle: "Cups cost money. Ours don't.",
+    pitch:
+      "CupSpace supplies branded takeaway cups at no cost, helping cafés remove a recurring expense without changing how they serve coffee.",
     steps: cafeSteps,
   },
 ]
@@ -149,9 +153,22 @@ const ProcessSection = ({
           })}
         </div>
 
-        <p className="mt-6 max-w-2xl border-l-4 border-accent pl-4 text-base font-medium leading-relaxed text-background sm:text-lg">
-          {active.note}
-        </p>
+        <div
+          key={active.id}
+          className={cn(
+            "journey-step mt-6 border-2 border-foreground p-4 shadow-[6px_6px_0_hsl(var(--background))] sm:p-6",
+            audience === "brand"
+              ? "bg-accent text-accent-foreground"
+              : "bg-primary text-primary-foreground",
+          )}
+        >
+          <h3 className="max-w-4xl font-display text-3xl uppercase leading-[0.95] tracking-[-0.03em] sm:text-5xl">
+            {active.pitchTitle}
+          </h3>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed sm:text-lg">
+            {active.pitch}
+          </p>
+        </div>
 
         <div
           id="journey-panel"
