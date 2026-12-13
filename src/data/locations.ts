@@ -653,6 +653,54 @@ const followUpPartnerLocations: PartnerCluster[] = [
   },
 ]
 
+// 100 more area markers. Denser coverage in the largest capitals, plus suburb
+// centres that were missing. No café business names. No standalone town under
+// 20,000 people.
+const demographicPartnerLocations: PartnerCluster[] = [
+  { idPrefix: "density-sydney", area: "Sydney", state: "NSW", center: [151.2093, -33.8688], count: 7, longitudeSpread: 0.05, latitudeSpread: 0.04 },
+  { idPrefix: "density-melbourne", area: "Melbourne", state: "VIC", center: [144.9631, -37.8136], count: 8, longitudeSpread: 0.05, latitudeSpread: 0.04 },
+  { idPrefix: "density-brisbane", area: "Brisbane", state: "QLD", center: [153.0251, -27.4698], count: 6, longitudeSpread: 0.05, latitudeSpread: 0.04 },
+  { idPrefix: "density-perth", area: "Perth", state: "WA", center: [115.8605, -31.9505], count: 5, longitudeSpread: 0.05, latitudeSpread: 0.04 },
+  { idPrefix: "density-adelaide", area: "Adelaide", state: "SA", center: [138.6007, -34.9285], count: 4, longitudeSpread: 0.045, latitudeSpread: 0.035 },
+
+  { idPrefix: "parramatta", area: "Parramatta", state: "NSW", center: [151.0011, -33.815], count: 4, longitudeSpread: 0.02, latitudeSpread: 0.015 },
+  { idPrefix: "chatswood", area: "Chatswood", state: "NSW", center: [151.1835, -33.7967], count: 3, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+  { idPrefix: "north-sydney", area: "North Sydney", state: "NSW", center: [151.207, -33.839], count: 3, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "marrickville", area: "Marrickville", state: "NSW", center: [151.1553, -33.9112], count: 3, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+  { idPrefix: "mosman", area: "Mosman", state: "NSW", center: [151.244, -33.829], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "randwick", area: "Randwick", state: "NSW", center: [151.2415, -33.9145], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "ryde", area: "Ryde", state: "NSW", center: [151.104, -33.812], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+  { idPrefix: "hornsby", area: "Hornsby", state: "NSW", center: [151.0988, -33.704], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+  { idPrefix: "castle-hill", area: "Castle Hill", state: "NSW", center: [150.987, -33.731], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+
+  { idPrefix: "richmond", area: "Richmond", state: "VIC", center: [144.998, -37.818], count: 3, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "south-yarra", area: "South Yarra", state: "VIC", center: [144.993, -37.838], count: 3, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "st-kilda", area: "St Kilda", state: "VIC", center: [144.982, -37.8678], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "brighton", area: "Brighton", state: "VIC", center: [144.9989, -37.9055], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "hawthorn", area: "Hawthorn", state: "VIC", center: [145.023, -37.822], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "brunswick", area: "Brunswick", state: "VIC", center: [144.9605, -37.766], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "camberwell", area: "Camberwell", state: "VIC", center: [145.069, -37.8423], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "glen-waverley", area: "Glen Waverley", state: "VIC", center: [145.164, -37.879], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+
+  { idPrefix: "new-farm", area: "New Farm", state: "QLD", center: [153.0485, -27.4675], count: 2, longitudeSpread: 0.01, latitudeSpread: 0.008 },
+  { idPrefix: "fortitude-valley", area: "Fortitude Valley", state: "QLD", center: [153.036, -27.457], count: 2, longitudeSpread: 0.01, latitudeSpread: 0.008 },
+  { idPrefix: "indooroopilly", area: "Indooroopilly", state: "QLD", center: [152.9735, -27.499], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "ipswich", area: "Ipswich", state: "QLD", center: [152.7594, -27.6146], count: 3, longitudeSpread: 0.02, latitudeSpread: 0.015 },
+
+  { idPrefix: "fremantle", area: "Fremantle", state: "WA", center: [115.747, -32.056], count: 3, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+  { idPrefix: "subiaco", area: "Subiaco", state: "WA", center: [115.824, -31.949], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "mandurah", area: "Mandurah", state: "WA", center: [115.721, -32.527], count: 3, longitudeSpread: 0.02, latitudeSpread: 0.015 },
+
+  { idPrefix: "glenelg", area: "Glenelg", state: "SA", center: [138.515, -34.98], count: 2, longitudeSpread: 0.012, latitudeSpread: 0.01 },
+  { idPrefix: "norwood", area: "Norwood", state: "SA", center: [138.636, -34.921], count: 2, longitudeSpread: 0.01, latitudeSpread: 0.008 },
+
+  { idPrefix: "kingston", area: "Kingston", state: "ACT", center: [149.1415, -35.3155], count: 2, longitudeSpread: 0.01, latitudeSpread: 0.008 },
+  { idPrefix: "belconnen", area: "Belconnen", state: "ACT", center: [149.0665, -35.2385], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+
+  { idPrefix: "palmerston", area: "Palmerston", state: "NT", center: [130.975, -12.486], count: 2, longitudeSpread: 0.02, latitudeSpread: 0.015 },
+  { idPrefix: "mornington", area: "Mornington", state: "VIC", center: [145.037, -38.217], count: 2, longitudeSpread: 0.015, latitudeSpread: 0.012 },
+]
+
 // Public partner locations are approximate and never expose café names.
 // Custom suburb requests are collected through the advertiser form.
 export const networkLocations: NetworkLocation[] = [
@@ -865,6 +913,12 @@ export const networkLocations: NetworkLocation[] = [
     createPartnerCluster({
       ...cluster,
       idPrefix: `follow-up-${cluster.idPrefix}`,
+    }),
+  ),
+  ...demographicPartnerLocations.flatMap((cluster) =>
+    createPartnerCluster({
+      ...cluster,
+      idPrefix: `demographic-${cluster.idPrefix}`,
     }),
   ),
 ]
