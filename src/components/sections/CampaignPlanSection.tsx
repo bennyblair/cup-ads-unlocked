@@ -59,7 +59,7 @@ const CampaignPlanSection = () => {
           Request a campaign
         </h2>
         <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-muted-foreground">
-          Name, email and suburb. The CupSpace team will be in touch.
+          Name, email, phone and suburb. The CupSpace team will be in touch.
         </p>
 
         <div className="mt-6 border-2 border-foreground bg-card p-4 shadow-elegant sm:p-6">
@@ -90,7 +90,7 @@ const CampaignPlanSection = () => {
                   Do not fill this out: <input name="bot-field" />
                 </label>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
                 <div>
                   <Label htmlFor="lead-name">Name</Label>
                   <Input
@@ -108,6 +108,17 @@ const CampaignPlanSection = () => {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    required
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lead-phone">Phone</Label>
+                  <Input
+                    id="lead-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
                     required
                     className="mt-2"
                   />

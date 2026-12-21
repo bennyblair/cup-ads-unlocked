@@ -175,7 +175,7 @@ const AdvertiserForm = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="phone">Phone Number</Label>
+                    <Label htmlFor="phone">Phone Number *</Label>
                     <Input
                       id="phone"
                       name="phone"
@@ -183,6 +183,7 @@ const AdvertiserForm = () => {
                       autoComplete="tel"
                       placeholder="+61 400 000 000"
                       className="mt-2"
+                      required
                     />
                   </div>
                 </div>
