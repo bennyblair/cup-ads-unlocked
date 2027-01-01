@@ -8,6 +8,7 @@ import ExplainerVideoSection from "@/components/sections/ExplainerVideoSection"
 import KrakenCampaignSection from "@/components/sections/KrakenCampaignSection"
 import HeroSection from "@/components/sections/HeroSection"
 import NetworkSection from "@/components/sections/NetworkSection"
+import NoticedSection from "@/components/sections/NoticedSection"
 import ProcessSection, { type JourneyAudience } from "@/components/sections/ProcessSection"
 import SolutionSection from "@/components/sections/SolutionSection"
 
@@ -29,6 +30,7 @@ const Index = () => {
       <main>
         <HeroSection onChooseAudience={chooseAudience} />
         <ProcessSection audience={audience} onAudienceChange={setAudience} />
+        <NoticedSection />
         <KrakenCampaignSection />
         <ExplainerVideoSection />
         <CampaignPlanSection />
